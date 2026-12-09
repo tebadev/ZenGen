@@ -15,9 +15,10 @@ class MainWindow(Gtk.ApplicationWindow):
         document_scroll = Gtk.ScrolledWindow()
         self.set_child(document_scroll)
 
-        document_editor = Gtk.TextView()
-        document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        document_scroll.set_child(document_editor)
+        self.document_editor = Gtk.TextView()
+        self.buffer = self.document_editor.get_buffer()
+        self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        document_scroll.set_child(self.document_editor)
 
 
 class ZenGenApp(Gtk.Application):
