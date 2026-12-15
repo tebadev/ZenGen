@@ -1,5 +1,7 @@
 from gi.repository import Gtk, Gio
 
+from file_service import load_text, save_text
+
 
 class MainWindow(Gtk.ApplicationWindow):
     def __init__(self, *args, **kwargs):
@@ -46,6 +48,11 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         document_scroll.set_child(self.document_editor)
 
+        self.document_editor.set_left_margin(16)
+        self.document_editor.set_right_margin(16)
+        self.document_editor.set_top_margin(16)
+        self.document_editor.set_bottom_margin(16)
+
     def on_open_action(self, action, param):
         dialog = Gtk.FileChooserNative.new(
             "Open File",
@@ -70,10 +77,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
             if file is not None:
                 path = file.get_path()
-
-                with open(path, "r", encoding="utf-8") as f:
-                    content = f.read()
-
+                content = load_text(path)
                 self.buffer.set_text(content, -1)
                 self.current_path = path
 
@@ -91,9 +95,7 @@ class MainWindow(Gtk.ApplicationWindow):
         end = self.buffer.get_end_iter()
         text = self.buffer.get_text(start, end, True)
 
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-
+        save_text(path, text)
         self.current_path = path
 
     def show_save_dialog(self):
