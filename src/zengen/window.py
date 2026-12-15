@@ -21,6 +21,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         popover = Gtk.PopoverMenu()
         popover.set_menu_model(menu)
+        popover.set_size_request(220, -1)
 
         menu_button = Gtk.MenuButton()
         menu_button.set_icon_name('open-menu-symbolic')
