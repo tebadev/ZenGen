@@ -2,7 +2,7 @@ import sys
 import gi
 
 gi.require_version('Gtk', '4.0')
-from gi.repository import Gtk
+from gi.repository import Gtk, Gio
 
 
 class MainWindow(Gtk.ApplicationWindow):
@@ -12,6 +12,31 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_default_size(800, 600)
         self.set_title('ZenGen')
 
+        header = Gtk.HeaderBar()
+        self.set_titlebar(header)
+
+        menu = Gio.Menu.new()
+        menu.append('Open', 'win.open')
+        menu.append('Save', 'win.save')
+        
+        popover = Gtk.PopoverMenu()
+        popover.set_menu_model(menu)
+
+        menu_button = Gtk.MenuButton()
+        menu_button.set_icon_name('open-menu-symbolic')
+        menu_button.set_tooltip_text('Main menu')
+        menu_button.set_popover(popover)
+        header.pack_start(menu_button)
+
+        open_action = Gio.SimpleAction.new('open', None)
+        open_action.connect('activate', self.on_open_action)
+        self.add_action(open_action)
+
+        save_action = Gio.SimpleAction.new('save', None)
+        save_action.connect('activate', self.on_save_action)
+        self.add_action(save_action)
+
+
         document_scroll = Gtk.ScrolledWindow()
         self.set_child(document_scroll)
 
@@ -19,6 +44,12 @@ class MainWindow(Gtk.ApplicationWindow):
         self.buffer = self.document_editor.get_buffer()
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         document_scroll.set_child(self.document_editor)
+
+    def on_open_action(self, action, param):
+        print('open')
+
+    def on_save_action(self, action, param):
+        print('save')
 
 
 class ZenGenApp(Gtk.Application):
