@@ -70,6 +70,7 @@ class MainWindow(Gtk.ApplicationWindow):
                     content = f.read()
 
                 self.buffer.set_text(content, -1)
+                self.current_path = path
 
         dialog.destroy()
 
