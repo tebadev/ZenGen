@@ -73,4 +73,37 @@ class MainWindow(Gtk.ApplicationWindow):
         dialog.destroy()
 
     def on_save_action(self, action, param):
-        print('save')
+        dialog = Gtk.FileChooserNative.new(
+            "Save File",
+            self,
+            Gtk.FileChooserAction.SAVE,
+            "_Save",
+            "_Cancel",
+        )
+
+        dialog.set_current_name("untitled.txt")
+
+        filtro = Gtk.FileFilter()
+        filtro.set_name("Text files")
+        filtro.add_mime_type("text/plain")
+        filtro.add_mime_type("text/markdown")
+        dialog.add_filter(filtro)
+
+        dialog.connect("response", self.on_save_response)
+        dialog.show()
+
+    def on_save_response(self, dialog, response):
+        if response == Gtk.ResponseType.ACCEPT:
+            file = dialog.get_file()
+
+            if file is not None:
+                path = file.get_path()
+
+                start = self.buffer.get_start_iter()
+                end = self.buffer.get_end_iter()
+                text = self.buffer.get_text(start, end, True)
+
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+
+        dialog.destroy()
