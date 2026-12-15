@@ -55,6 +55,8 @@ class MainWindow(Gtk.ApplicationWindow):
 class ZenGenApp(Gtk.Application):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.set_accels_for_action('win.open', ['<Control>o'])
+        self.set_accels_for_action('win.save', ['<Control>s'])
         self.connect('activate', self.on_activate)
 
     def on_activate(self, app):
