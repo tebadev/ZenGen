@@ -1,0 +1,76 @@
+from gi.repository import Gtk, Gio
+
+
+class MainWindow(Gtk.ApplicationWindow):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.set_default_size(800, 600)
+        self.set_title('ZenGen')
+
+        header = Gtk.HeaderBar()
+        self.set_titlebar(header)
+
+        menu = Gio.Menu.new()
+        menu.append('Open', 'win.open')
+        menu.append('Save', 'win.save')
+
+        popover = Gtk.PopoverMenu()
+        popover.set_menu_model(menu)
+
+        menu_button = Gtk.MenuButton()
+        menu_button.set_icon_name('open-menu-symbolic')
+        menu_button.set_tooltip_text('Main menu')
+        menu_button.set_popover(popover)
+        header.pack_start(menu_button)
+
+        open_action = Gio.SimpleAction.new('open', None)
+        open_action.connect('activate', self.on_open_action)
+        self.add_action(open_action)
+
+        save_action = Gio.SimpleAction.new('save', None)
+        save_action.connect('activate', self.on_save_action)
+        self.add_action(save_action)
+
+        document_scroll = Gtk.ScrolledWindow()
+        self.set_child(document_scroll)
+
+        self.document_editor = Gtk.TextView()
+        self.buffer = self.document_editor.get_buffer()
+        self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        document_scroll.set_child(self.document_editor)
+
+    def on_open_action(self, action, param):
+        dialog = Gtk.FileChooserNative.new(
+            "Open File",
+            self,
+            Gtk.FileChooserAction.OPEN,
+            "_Open",
+            "_Cancel",
+        )
+
+        filtro = Gtk.FileFilter()
+        filtro.set_name("Text files")
+        filtro.add_mime_type("text/plain")
+        filtro.add_mime_type("text/markdown")
+        dialog.add_filter(filtro)
+
+        dialog.connect("response", self.on_open_response)
+        dialog.show()
+
+    def on_open_response(self, dialog, response):
+        if response == Gtk.ResponseType.ACCEPT:
+            file = dialog.get_file()
+
+            if file is not None:
+                path = file.get_path()
+
+                with open(path, "r", encoding="utf-8") as f:
+                    content = f.read()
+
+                self.buffer.set_text(content, -1)
+
+        dialog.destroy()
+
+    def on_save_action(self, action, param):
+        print('save')
