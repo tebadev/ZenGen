@@ -4,6 +4,7 @@ from gi.repository import Gtk, Gio
 class MainWindow(Gtk.ApplicationWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.current_path = None
 
         self.set_default_size(800, 600)
         self.set_title('ZenGen')
@@ -73,6 +74,10 @@ class MainWindow(Gtk.ApplicationWindow):
         dialog.destroy()
 
     def on_save_action(self, action, param):
+        if self.current_path is not None:
+            self.save_to_path(self.current_path)
+            return
+
         dialog = Gtk.FileChooserNative.new(
             "Save File",
             self,
@@ -88,22 +93,25 @@ class MainWindow(Gtk.ApplicationWindow):
         filtro.add_mime_type("text/plain")
         filtro.add_mime_type("text/markdown")
         dialog.add_filter(filtro)
-
+         
         dialog.connect("response", self.on_save_response)
         dialog.show()
+
+    def save_to_path(self, path):
+        start = self.buffer.get_start_iter()
+        end = self.buffer.get_end_iter()
+        text = self.buffer.get_text(start, end, True)
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+        self.current_path = path
 
     def on_save_response(self, dialog, response):
         if response == Gtk.ResponseType.ACCEPT:
             file = dialog.get_file()
-
             if file is not None:
                 path = file.get_path()
-
-                start = self.buffer.get_start_iter()
-                end = self.buffer.get_end_iter()
-                text = self.buffer.get_text(start, end, True)
-
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(text)
+                self.save_to_path(path)
 
         dialog.destroy()
