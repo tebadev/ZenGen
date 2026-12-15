@@ -1,4 +1,5 @@
 from gi.repository import Gtk, Gio
+from pathlib import Path
 
 from file_service import load_text, save_text
 
@@ -54,6 +55,15 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_top_margin(16)
         self.document_editor.set_bottom_margin(16)
 
+        self.update_window_title()
+
+    def update_window_title(self):
+        if self.current_path is None:
+            self.set_title('ZenGen')
+        else:
+            name = Path(self.current_path).name
+            self.set_title(f'{name} - ZenGen')
+
     def on_open_action(self, action, param):
         dialog = Gtk.FileChooserNative.new(
             "Open File",
@@ -81,6 +91,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 content = load_text(path)
                 self.buffer.set_text(content, -1)
                 self.current_path = path
+                self.update_window_title()
 
         dialog.destroy()
 
@@ -98,6 +109,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         save_text(path, text)
         self.current_path = path
+        self.update_window_title()
 
     def show_save_dialog(self):
         dialog = Gtk.FileChooserNative.new(
