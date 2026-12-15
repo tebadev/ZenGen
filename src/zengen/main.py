@@ -12,6 +12,7 @@ class ZenGenApp(Gtk.Application):
         super().__init__(**kwargs)
         self.set_accels_for_action('win.open', ['<Control>o'])
         self.set_accels_for_action('win.save', ['<Control>s'])
+        self.set_accels_for_action('win.save_as', ['<Control><Shift>s'])
         self.connect('activate', self.on_activate)
 
     def on_activate(self, app):

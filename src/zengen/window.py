@@ -15,6 +15,7 @@ class MainWindow(Gtk.ApplicationWindow):
         menu = Gio.Menu.new()
         menu.append('Open', 'win.open')
         menu.append('Save', 'win.save')
+        menu.append('Save As', 'win.save_as')
 
         popover = Gtk.PopoverMenu()
         popover.set_menu_model(menu)
@@ -32,6 +33,10 @@ class MainWindow(Gtk.ApplicationWindow):
         save_action = Gio.SimpleAction.new('save', None)
         save_action.connect('activate', self.on_save_action)
         self.add_action(save_action)
+
+        save_as_action = Gio.SimpleAction.new('save_as', None)
+        save_as_action.connect('activate', self.on_save_as_action)
+        self.add_action(save_as_action)
 
         document_scroll = Gtk.ScrolledWindow()
         self.set_child(document_scroll)
@@ -79,24 +84,7 @@ class MainWindow(Gtk.ApplicationWindow):
             self.save_to_path(self.current_path)
             return
 
-        dialog = Gtk.FileChooserNative.new(
-            "Save File",
-            self,
-            Gtk.FileChooserAction.SAVE,
-            "_Save",
-            "_Cancel",
-        )
-
-        dialog.set_current_name("untitled.txt")
-
-        filtro = Gtk.FileFilter()
-        filtro.set_name("Text files")
-        filtro.add_mime_type("text/plain")
-        filtro.add_mime_type("text/markdown")
-        dialog.add_filter(filtro)
-         
-        dialog.connect("response", self.on_save_response)
-        dialog.show()
+        self.show_save_dialog()
 
     def save_to_path(self, path):
         start = self.buffer.get_start_iter()
@@ -108,6 +96,25 @@ class MainWindow(Gtk.ApplicationWindow):
 
         self.current_path = path
 
+    def show_save_dialog(self):
+        dialog = Gtk.FileChooserNative.new(
+            "Save File",
+            self,
+            Gtk.FileChooserAction.SAVE,
+            "_Save",
+            "_Cancel",
+        )
+        dialog.set_current_name("untitled.txt")
+
+        filtro = Gtk.FileFilter()
+        filtro.set_name("Text files")
+        filtro.add_mime_type("text/plain")
+        filtro.add_mime_type("text/markdown")
+        dialog.add_filter(filtro)
+
+        dialog.connect("response", self.on_save_response)
+        dialog.show()
+
     def on_save_response(self, dialog, response):
         if response == Gtk.ResponseType.ACCEPT:
             file = dialog.get_file()
@@ -116,3 +123,6 @@ class MainWindow(Gtk.ApplicationWindow):
                 self.save_to_path(path)
 
         dialog.destroy()
+
+    def on_save_as_action(self, action, param):
+        self.show_save_dialog()
