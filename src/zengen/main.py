@@ -46,7 +46,36 @@ class MainWindow(Gtk.ApplicationWindow):
         document_scroll.set_child(self.document_editor)
 
     def on_open_action(self, action, param):
-        print('open')
+        dialog = Gtk.FileChooserNative.new(
+            "Open File",
+            self,
+            Gtk.FileChooserAction.OPEN,
+            "_Open",
+            "_Cancel",
+        )
+
+        filtro = Gtk.FileFilter()
+        filtro.set_name("Text files")
+        filtro.add_mime_type("text/plain")
+        filtro.add_mime_type("text/markdown")
+        dialog.add_filter(filtro)
+
+        dialog.connect("response", self.on_open_response)
+        dialog.show()
+
+    def on_open_response(self, dialog, response):
+        if response == Gtk.ResponseType.ACCEPT:
+            file = dialog.get_file()
+
+            if file is not None:
+                path = file.get_path()
+
+                with open(path, "r", encoding="utf-8") as f:
+                    content = f.read()
+
+                self.buffer.set_text(content, -1)
+
+        dialog.destroy()
 
     def on_save_action(self, action, param):
         print('save')
