@@ -1,0 +1,13 @@
+window {
+    background: @view_bg_color;
+}
+
+scrolledwindow {
+    background: @view_bg_color;
+}
+
+textview,
+textview text {
+    font-size: 14pt;
+    background: @view_bg_color;
+}

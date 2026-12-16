@@ -69,19 +69,9 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_pixels_inside_wrap(6)
 
         css_provider = Gtk.CssProvider()
-        css_provider.load_from_string("""
-        window {
-            background: @view_bg_color;
-        }
-        scrolledwindow {
-            background: @view_bg_color;
-        }
-        textview,
-        textview text {
-            font-size: 14pt;
-            background: @view_bg_color;
-        }
-        """)
+        css_path = Path(__file__).resolve().parents[2] / "data" / "style.css"
+        css_provider.load_from_path(str(css_path))
+
         self.get_style_context().add_provider(
             css_provider,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
