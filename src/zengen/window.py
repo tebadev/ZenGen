@@ -51,6 +51,10 @@ class MainWindow(Gtk.ApplicationWindow):
         document_scroll.set_child(editor_container)
 
         self.document_editor = Gtk.TextView()
+        self.document_editor.update_property(
+            [Gtk.AccessibleProperty.LABEL],
+            ["Document"]
+        )
         self.buffer = self.document_editor.get_buffer()
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
 
