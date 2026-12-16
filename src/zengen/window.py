@@ -46,10 +46,18 @@ class MainWindow(Gtk.ApplicationWindow):
         document_scroll = Gtk.ScrolledWindow()
         self.set_child(document_scroll)
 
+        
+        editor_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        document_scroll.set_child(editor_container)
+
         self.document_editor = Gtk.TextView()
-        self.buffer = self.document_editor.get_buffer()
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
-        document_scroll.set_child(self.document_editor)
+
+        self.document_editor.set_size_request(800, -1)
+        self.document_editor.set_halign(Gtk.Align.CENTER)
+        self.document_editor.set_vexpand(True)
+
+        editor_container.append(self.document_editor)
 
         self.document_editor.set_left_margin(16)
         self.document_editor.set_right_margin(16)
@@ -61,7 +69,27 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_pixels_inside_wrap(6)
 
         css_provider = Gtk.CssProvider()
-        css_provider.load_from_string("textview, text { font-size: 14pt; }")
+        css_provider.load_from_string("""
+        window {
+            background: @view_bg_color;
+        }
+        scrolledwindow {
+            background: @view_bg_color;
+        }
+        textview,
+        textview text {
+            font-size: 14pt;
+            background: @view_bg_color;
+        }
+        """)
+        self.get_style_context().add_provider(
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+        document_scroll.get_style_context().add_provider(
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
         self.document_editor.get_style_context().add_provider(
             css_provider,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
