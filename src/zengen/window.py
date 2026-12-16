@@ -9,7 +9,8 @@ class MainWindow(Gtk.ApplicationWindow):
         super().__init__(*args, **kwargs)
         self.current_path = None
 
-        self.set_default_size(800, 600)
+        self.set_default_size(1000, 650)
+        self.set_size_request(800, 600)
         self.set_title('ZenGen')
 
         header = Gtk.HeaderBar()
@@ -66,6 +67,7 @@ class MainWindow(Gtk.ApplicationWindow):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
+        self.maximize()
         self.update_window_title()
 
     def update_window_title(self):
