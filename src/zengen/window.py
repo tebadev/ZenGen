@@ -1,4 +1,4 @@
-from gi.repository import Gtk, Gio
+from gi.repository import Gtk, Gio, GLib
 from pathlib import Path
 
 from file_service import load_text, save_text
@@ -51,6 +51,7 @@ class MainWindow(Gtk.ApplicationWindow):
         document_scroll.set_child(editor_container)
 
         self.document_editor = Gtk.TextView()
+        self.buffer = self.document_editor.get_buffer()
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
 
         self.document_editor.set_size_request(800, -1)
@@ -119,6 +120,10 @@ class MainWindow(Gtk.ApplicationWindow):
 
             if file is not None:
                 path = file.get_path()
+                if path is None:
+                    uri = file.get_uri()
+                    path, _ = GLib.filename_from_uri(uri)
+
                 content = load_text(path)
                 self.buffer.set_text(content, -1)
                 self.current_path = path
@@ -166,6 +171,10 @@ class MainWindow(Gtk.ApplicationWindow):
             file = dialog.get_file()
             if file is not None:
                 path = file.get_path()
+                if path is None:
+                    uri = file.get_uri()
+                    path, _ = GLib.filename_from_uri(uri)
+
                 self.save_to_path(path)
 
         dialog.destroy()
