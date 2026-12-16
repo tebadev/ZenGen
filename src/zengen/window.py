@@ -59,6 +59,13 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_pixels_below_lines(4)
         self.document_editor.set_pixels_inside_wrap(6)
 
+        css_provider = Gtk.CssProvider()
+        css_provider.load_from_string("textview, text { font-size: 14pt; }")
+        self.document_editor.get_style_context().add_provider(
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+
         self.update_window_title()
 
     def update_window_title(self):
