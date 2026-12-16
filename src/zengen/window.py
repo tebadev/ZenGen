@@ -8,6 +8,7 @@ class MainWindow(Gtk.ApplicationWindow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.current_path = None
+        self.is_modified = False
 
         self.set_default_size(1000, 650)
         self.set_size_request(800, 600)
@@ -56,6 +57,7 @@ class MainWindow(Gtk.ApplicationWindow):
             ["Document"]
         )
         self.buffer = self.document_editor.get_buffer()
+        self.buffer.connect('changed', self.on_buffer_changed)
         self.document_editor.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
 
         self.document_editor.set_size_request(800, -1)
@@ -93,12 +95,22 @@ class MainWindow(Gtk.ApplicationWindow):
         self.maximize()
         self.update_window_title()
 
+    def on_buffer_changed(self, buffer):
+        if self.is_modified:
+            return
+        self.is_modified = True
+        self.update_window_title()
+
     def update_window_title(self):
         if self.current_path is None:
-            self.set_title('ZenGen')
+            name = 'ZenGen'
         else:
-            name = Path(self.current_path).name
-            self.set_title(f'{name} - ZenGen')
+            name = f'{Path(self.current_path).name} - ZenGen'
+
+        if self.is_modified:
+            self.set_title(f'*{name}')
+        else:
+            self.set_title(name)
 
     def on_open_action(self, action, param):
         dialog = Gtk.FileChooserNative.new(
@@ -131,6 +143,7 @@ class MainWindow(Gtk.ApplicationWindow):
                 content = load_text(path)
                 self.buffer.set_text(content, -1)
                 self.current_path = path
+                self.is_modified = False
                 self.update_window_title()
 
         dialog.destroy()
@@ -149,6 +162,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         save_text(path, text)
         self.current_path = path
+        self.is_modified = False
         self.update_window_title()
 
     def show_save_dialog(self):
