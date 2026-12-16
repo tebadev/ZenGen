@@ -55,6 +55,10 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_top_margin(16)
         self.document_editor.set_bottom_margin(16)
 
+        self.document_editor.set_pixels_above_lines(4)
+        self.document_editor.set_pixels_below_lines(4)
+        self.document_editor.set_pixels_inside_wrap(6)
+
         self.update_window_title()
 
     def update_window_title(self):
