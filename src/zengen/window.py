@@ -2,6 +2,7 @@ from gi.repository import Gtk, Gio, GLib
 from pathlib import Path
 
 from file_service import load_text, save_text
+from stats import StatsButton
 
 
 class MainWindow(Gtk.ApplicationWindow):
@@ -29,7 +30,6 @@ class MainWindow(Gtk.ApplicationWindow):
 
         self.maximize()
         self.update_window_title()
-        self.update_counter()
         self.connect("close-request", self.on_close_request)
 
     def _build_headerbar(self):
@@ -120,64 +120,13 @@ class MainWindow(Gtk.ApplicationWindow):
         return css_provider
 
     def _build_stats(self, overlay, css_provider):
-        popover = Gtk.Popover()
-        popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        popover_box.set_margin_top(8)
-        popover_box.set_margin_bottom(8)
-        popover_box.set_margin_start(8)
-        popover_box.set_margin_end(8)
-        popover.set_child(popover_box)
-
-        self.words_check = Gtk.CheckButton(label="Words")
-        self.words_check.set_active(True)
-        self.words_check.connect("toggled", self.on_counter_option_toggled)
-        popover_box.append(self.words_check)
-
-        self.chars_check = Gtk.CheckButton(label="Characters")
-        self.chars_check.set_active(True)
-        self.chars_check.connect("toggled", self.on_counter_option_toggled)
-        popover_box.append(self.chars_check)
-
-        self.counter_button = Gtk.MenuButton()
-        self.counter_button.set_label("0 words · 0 chars")
-        self.counter_button.set_direction(Gtk.ArrowType.UP)
-        self.counter_button.set_popover(popover)
-        self.counter_button.set_halign(Gtk.Align.END)
-        self.counter_button.set_valign(Gtk.Align.END)
-        self.counter_button.set_margin_start(12)
-        self.counter_button.set_margin_end(12)
-        self.counter_button.set_margin_top(12)
-        self.counter_button.set_margin_bottom(12)
-        self.counter_button.add_css_class("stats-button")
-        self.counter_button.get_style_context().add_provider(
-            css_provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
-        )
-        overlay.add_overlay(self.counter_button)
-
-    def on_counter_option_toggled(self, _button):
-        self.update_counter()
-
-    def update_counter(self):
-        start = self.buffer.get_start_iter()
-        end = self.buffer.get_end_iter()
-        text = self.buffer.get_text(start, end, True)
-        words = len(text.split())
-        chars = len(text)
-
-        parts = []
-        if self.words_check.get_active():
-            parts.append(f"{words} words")
-        if self.chars_check.get_active():
-            parts.append(f"{chars} chars")
-
-        self.counter_button.set_label(" · ".join(parts) if parts else "No stats")
+        self.stats = StatsButton(self.buffer, css_provider)
+        overlay.add_overlay(self.stats)
 
     def on_buffer_changed(self, buffer):
         if not self.is_modified:
             self.is_modified = True
             self.update_window_title()
-        self.update_counter()
 
     def update_window_title(self):
         if self.current_path is None:
