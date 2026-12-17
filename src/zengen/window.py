@@ -52,10 +52,12 @@ class MainWindow(Gtk.ApplicationWindow):
         save_as_action.connect('activate', self.on_save_as_action)
         self.add_action(save_as_action)
 
-        document_scroll = Gtk.ScrolledWindow()
-        self.set_child(document_scroll)
+        overlay = Gtk.Overlay()
+        self.set_child(overlay)
 
-        
+        document_scroll = Gtk.ScrolledWindow()
+        overlay.set_child(document_scroll)
+
         editor_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         document_scroll.set_child(editor_container)
 
@@ -77,7 +79,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_left_margin(16)
         self.document_editor.set_right_margin(16)
         self.document_editor.set_top_margin(16)
-        self.document_editor.set_bottom_margin(16)
+        self.document_editor.set_bottom_margin(56)
 
         self.document_editor.set_pixels_above_lines(4)
         self.document_editor.set_pixels_below_lines(4)
@@ -100,15 +102,64 @@ class MainWindow(Gtk.ApplicationWindow):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
+        popover = Gtk.Popover()
+        popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        popover_box.set_margin_top(8)
+        popover_box.set_margin_bottom(8)
+        popover_box.set_margin_start(8)
+        popover_box.set_margin_end(8)
+        popover.set_child(popover_box)
+
+        self.words_check = Gtk.CheckButton(label="Words")
+        self.words_check.set_active(True)
+        self.words_check.connect("toggled", self.on_counter_option_toggled)
+        popover_box.append(self.words_check)
+
+        self.chars_check = Gtk.CheckButton(label="Characters")
+        self.chars_check.set_active(True)
+        self.chars_check.connect("toggled", self.on_counter_option_toggled)
+        popover_box.append(self.chars_check)
+
+        self.counter_button = Gtk.MenuButton()
+        self.counter_button.set_label("0 words · 0 chars")
+        self.counter_button.set_direction(Gtk.ArrowType.UP)
+        self.counter_button.set_popover(popover)
+        self.counter_button.set_halign(Gtk.Align.END)
+        self.counter_button.set_valign(Gtk.Align.END)
+        self.counter_button.set_margin_start(12)
+        self.counter_button.set_margin_end(12)
+        self.counter_button.set_margin_top(12)
+        self.counter_button.set_margin_bottom(12)
+        overlay.add_overlay(self.counter_button)
+
         self.maximize()
         self.update_window_title()
+        self.update_counter()
         self.connect("close-request", self.on_close_request)
 
+    def on_counter_option_toggled(self, _button):
+        self.update_counter()
+
+    def update_counter(self):
+        start = self.buffer.get_start_iter()
+        end = self.buffer.get_end_iter()
+        text = self.buffer.get_text(start, end, True)
+        words = len(text.split())
+        chars = len(text)
+
+        parts = []
+        if self.words_check.get_active():
+            parts.append(f"{words} words")
+        if self.chars_check.get_active():
+            parts.append(f"{chars} chars")
+
+        self.counter_button.set_label(" · ".join(parts) if parts else "No stats")
+
     def on_buffer_changed(self, buffer):
-        if self.is_modified:
-            return
-        self.is_modified = True
-        self.update_window_title()
+        if not self.is_modified:
+            self.is_modified = True
+            self.update_window_title()
+        self.update_counter()
 
     def update_window_title(self):
         if self.current_path is None:
