@@ -9,6 +9,9 @@ class MainWindow(Gtk.ApplicationWindow):
         super().__init__(*args, **kwargs)
         self.current_path = None
         self.is_modified = False
+        self._force_close = False
+        self._pending_action = None
+        self._after_save_action = None
 
         self.set_default_size(1000, 650)
         self.set_size_request(800, 600)
@@ -94,6 +97,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         self.maximize()
         self.update_window_title()
+        self.connect("close-request", self.on_close_request)
 
     def on_buffer_changed(self, buffer):
         if self.is_modified:
@@ -112,7 +116,7 @@ class MainWindow(Gtk.ApplicationWindow):
         else:
             self.set_title(name)
 
-    def on_open_action(self, action, param):
+    def show_open_dialog(self):
         dialog = Gtk.FileChooserNative.new(
             "Open File",
             self,
@@ -129,6 +133,48 @@ class MainWindow(Gtk.ApplicationWindow):
 
         dialog.connect("response", self.on_open_response)
         dialog.show()
+
+    def on_open_action(self, action, param):
+        if self.is_modified:
+            self.confirm_unsaved_changes(self.show_open_dialog)
+        else:
+            self.show_open_dialog()
+
+    def confirm_unsaved_changes(self, on_confirmed_action):
+        self._pending_action = on_confirmed_action
+
+        dialog = Gtk.AlertDialog()
+        dialog.set_message("Unsaved changes")
+        dialog.set_detail("You have unsaved changes. Save before continuing?")
+        dialog.set_buttons(["Cancel", "Discard", "Save"])
+        dialog.set_cancel_button(0)
+        dialog.set_default_button(2)
+        dialog.choose(self, None, self.on_confirm_unsaved_response)
+
+    def on_confirm_unsaved_response(self, dialog, result):
+        try:
+            response = dialog.choose_finish(result)
+        except Exception:
+            response = 0
+
+        action = getattr(self, "_pending_action", None)
+        self._pending_action = None
+
+        if response == 1 and action is not None:
+            action()
+        elif response == 2:
+            self.save_document(on_saved=action)
+
+    def on_close_request(self, window):
+        if not self.is_modified or self._force_close:
+            return False
+
+        self.confirm_unsaved_changes(self._confirm_close)
+        return True
+
+    def _confirm_close(self):
+        self._force_close = True
+        self.close()
 
     def on_open_response(self, dialog, response):
         if response == Gtk.ResponseType.ACCEPT:
@@ -149,11 +195,16 @@ class MainWindow(Gtk.ApplicationWindow):
         dialog.destroy()
 
     def on_save_action(self, action, param):
+        self.save_document()
+
+    def save_document(self, on_saved=None):
         if self.current_path is not None:
             self.save_to_path(self.current_path)
+            if on_saved is not None:
+                on_saved()
             return
 
-        self.show_save_dialog()
+        self.show_save_dialog(on_saved=on_saved)
 
     def save_to_path(self, path):
         start = self.buffer.get_start_iter()
@@ -165,7 +216,8 @@ class MainWindow(Gtk.ApplicationWindow):
         self.is_modified = False
         self.update_window_title()
 
-    def show_save_dialog(self):
+    def show_save_dialog(self, on_saved=None):
+        self._after_save_action = on_saved
         dialog = Gtk.FileChooserNative.new(
             "Save File",
             self,
@@ -185,6 +237,7 @@ class MainWindow(Gtk.ApplicationWindow):
         dialog.show()
 
     def on_save_response(self, dialog, response):
+        saved = False
         if response == Gtk.ResponseType.ACCEPT:
             file = dialog.get_file()
             if file is not None:
@@ -194,8 +247,14 @@ class MainWindow(Gtk.ApplicationWindow):
                     path, _ = GLib.filename_from_uri(uri)
 
                 self.save_to_path(path)
+                saved = True
 
         dialog.destroy()
+
+        action = getattr(self, "_after_save_action", None)
+        self._after_save_action = None
+        if saved and action is not None:
+            action()
 
     def on_save_as_action(self, action, param):
         self.show_save_dialog()
