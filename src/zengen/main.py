@@ -10,6 +10,7 @@ from window import MainWindow
 class ZenGenApp(Gtk.Application):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self.set_accels_for_action('win.new', ['<Control>n'])
         self.set_accels_for_action('win.open', ['<Control>o'])
         self.set_accels_for_action('win.save', ['<Control>s'])
         self.set_accels_for_action('win.save_as', ['<Control><Shift>s'])

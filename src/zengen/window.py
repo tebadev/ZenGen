@@ -21,6 +21,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_titlebar(header)
 
         menu = Gio.Menu.new()
+        menu.append('New', 'win.new')
         menu.append('Open', 'win.open')
         menu.append('Save', 'win.save')
         menu.append('Save As', 'win.save_as')
@@ -34,6 +35,10 @@ class MainWindow(Gtk.ApplicationWindow):
         menu_button.set_tooltip_text('Main menu')
         menu_button.set_popover(popover)
         header.pack_start(menu_button)
+
+        new_action = Gio.SimpleAction.new('new', None)
+        new_action.connect('activate', self.on_new_action)
+        self.add_action(new_action)
 
         open_action = Gio.SimpleAction.new('open', None)
         open_action.connect('activate', self.on_open_action)
@@ -115,6 +120,18 @@ class MainWindow(Gtk.ApplicationWindow):
             self.set_title(f'*{name}')
         else:
             self.set_title(name)
+
+    def on_new_action(self, action, param):
+        if self.is_modified:
+            self.confirm_unsaved_changes(self.new_document)
+        else:
+            self.new_document()
+
+    def new_document(self):
+        self.buffer.set_text("", -1)
+        self.current_path = None
+        self.is_modified = False
+        self.update_window_title()
 
     def show_open_dialog(self):
         dialog = Gtk.FileChooserNative.new(
