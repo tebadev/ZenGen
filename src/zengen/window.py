@@ -130,6 +130,11 @@ class MainWindow(Gtk.ApplicationWindow):
         self.counter_button.set_margin_end(12)
         self.counter_button.set_margin_top(12)
         self.counter_button.set_margin_bottom(12)
+        self.counter_button.add_css_class("stats-button")
+        self.counter_button.get_style_context().add_provider(
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
         overlay.add_overlay(self.counter_button)
 
         self.maximize()

@@ -1,13 +1,18 @@
 window {
-    background: @view_bg_color;
+    background: @theme_bg_color;
 }
 
 scrolledwindow {
-    background: @view_bg_color;
+    background: @theme_base_color;
 }
 
 textview,
 textview text {
     font-size: 14pt;
-    background: @view_bg_color;
+    background: @theme_base_color;
+}
+
+menubutton.stats-button {
+    background-color: @theme_bg_color;
+    border-radius: 8px;
 }
