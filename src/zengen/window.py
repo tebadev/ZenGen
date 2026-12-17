@@ -17,6 +17,22 @@ class MainWindow(Gtk.ApplicationWindow):
         self.set_size_request(800, 600)
         self.set_title('ZenGen')
 
+        self._build_headerbar()
+        self._setup_actions()
+
+        overlay = Gtk.Overlay()
+        self.set_child(overlay)
+
+        self._build_editor(overlay)
+        css_provider = self._load_css_provider()
+        self._build_stats(overlay, css_provider)
+
+        self.maximize()
+        self.update_window_title()
+        self.update_counter()
+        self.connect("close-request", self.on_close_request)
+
+    def _build_headerbar(self):
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
 
@@ -36,6 +52,7 @@ class MainWindow(Gtk.ApplicationWindow):
         menu_button.set_popover(popover)
         header.pack_start(menu_button)
 
+    def _setup_actions(self):
         new_action = Gio.SimpleAction.new('new', None)
         new_action.connect('activate', self.on_new_action)
         self.add_action(new_action)
@@ -52,14 +69,12 @@ class MainWindow(Gtk.ApplicationWindow):
         save_as_action.connect('activate', self.on_save_as_action)
         self.add_action(save_as_action)
 
-        overlay = Gtk.Overlay()
-        self.set_child(overlay)
-
-        document_scroll = Gtk.ScrolledWindow()
-        overlay.set_child(document_scroll)
+    def _build_editor(self, overlay):
+        self.document_scroll = Gtk.ScrolledWindow()
+        overlay.set_child(self.document_scroll)
 
         editor_container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        document_scroll.set_child(editor_container)
+        self.document_scroll.set_child(editor_container)
 
         self.document_editor = Gtk.TextView()
         self.document_editor.update_property(
@@ -85,6 +100,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.document_editor.set_pixels_below_lines(4)
         self.document_editor.set_pixels_inside_wrap(6)
 
+    def _load_css_provider(self):
         css_provider = Gtk.CssProvider()
         css_path = Path(__file__).resolve().parents[2] / "data" / "style.css"
         css_provider.load_from_path(str(css_path))
@@ -93,7 +109,7 @@ class MainWindow(Gtk.ApplicationWindow):
             css_provider,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
-        document_scroll.get_style_context().add_provider(
+        self.document_scroll.get_style_context().add_provider(
             css_provider,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
@@ -101,7 +117,9 @@ class MainWindow(Gtk.ApplicationWindow):
             css_provider,
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
+        return css_provider
 
+    def _build_stats(self, overlay, css_provider):
         popover = Gtk.Popover()
         popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         popover_box.set_margin_top(8)
@@ -136,11 +154,6 @@ class MainWindow(Gtk.ApplicationWindow):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
         overlay.add_overlay(self.counter_button)
-
-        self.maximize()
-        self.update_window_title()
-        self.update_counter()
-        self.connect("close-request", self.on_close_request)
 
     def on_counter_option_toggled(self, _button):
         self.update_counter()
